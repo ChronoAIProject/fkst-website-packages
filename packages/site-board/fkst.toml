@@ -1,0 +1,12 @@
+kind = "package.composed"
+name = "site-board"
+persistence_class = "composed_judgment_pipeline"
+
+[code]
+root = "."
+
+# Composed, not because of a library, but because of a queue: this package subscribes to
+# idle-detector.system_idle from the platform source. It declares no lib_deps — everything it
+# needs from a library is a whitespace trim, which lives in its own core.
+[event_deps]
+packages = ["idle-detector"]
