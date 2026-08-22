@@ -1,0 +1,5 @@
+schema = "fkst.workspace.v1"
+
+# An independent package source. It declares no external package namespaces and no
+# sibling package dependencies, so it composes into a host purely through the engine
+# contract: a git repository, `packages/<name>`, and each package's own `fkst.toml`.
