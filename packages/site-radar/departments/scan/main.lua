@@ -3,7 +3,7 @@ local core = require("core")
 local spec = {
   consumes = { "site_radar_tick" },
   produces = { "site_radar_observed" },
-  stall_window = 300000,
+  stall_window = "5m",
 }
 
 local M = {}
