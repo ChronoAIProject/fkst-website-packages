@@ -7,13 +7,19 @@ through the engine contract alone.
 
 A package source needs only three things to be composable: it is a git repository, it holds
 `packages/<name>` with each package's own `fkst.toml`, and its packages declare their contract
-in `M.spec`. Nothing here imports from a sibling package, and nothing here reaches into
-`fkst-packages`. `site-radar` is a flat package: self-contained, zero external package
-namespace references, so it passes single-root conformance on its own.
+in `M.spec`. Nothing here imports from a sibling package's source, and nothing here requires a
+library from another repository.
 
-A host composes it by naming this repository as an entry in its `fkst.workspace.toml`
-`[[external_sources]]` table array — which is a table array precisely so a host may compose
-more than one source — and pinning a revision in its `fkst.lock`.
+- `site-radar` is a flat package: self-contained, zero external package namespace references,
+  so it passes single-root conformance on its own.
+- `site-board` is composed: it subscribes to `idle-detector.system_idle`, a queue published by
+  a package in the platform source. That is the whole of its coupling — a queue name, resolved
+  by the engine at load, with no source-level reference in either direction.
+
+Composition is addressed from outside this repository, in two interchangeable ways. A host may
+name it in its own `fkst.workspace.toml` `[[external_sources]]`, or — for a host that is to
+know nothing about fkst — a deployment declaration in `fkst-deployments` may name it as a
+package source. Neither requires a change here.
 
 ## What it does not inherit
 
