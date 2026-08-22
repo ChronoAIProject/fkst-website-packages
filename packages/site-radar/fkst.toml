@@ -1,5 +1,10 @@
 kind = "package"
 name = "site-radar"
+persistence_class = "stateless_adapter"
 
-[lib_deps]
-libraries = ["contract"]
+[code]
+root = "."
+
+# No lib_deps. `contract` and the other workspace libraries live in fkst-packages;
+# depending on one would make this source non-self-contained, which is exactly what
+# this package exists to avoid. It uses only engine primitives.

@@ -1,16 +1,27 @@
 local t = fkst.test
 
-t.test("scan raises one observation carrying a source_ref pointer", function()
-  local raised = t.run_department("site-radar", "scan", { queue = "site_radar_tick", payload = {}, ts = 0 })
-  t.is_true(#raised == 1)
-  t.is_true(raised[1].queue == "site_radar_observed")
-  t.is_true(raised[1].payload.source_ref.kind == "external")
-  t.is_true(raised[1].payload.schema == "site-radar.v1")
-end)
+local function run(queue)
+  return t.run_department("departments/scan/main.lua", { queue = queue, payload = {} })
+end
 
-t.test("a queue the department does not route fails closed rather than skipping", function()
-  local ok = pcall(function()
-    t.run_department("site-radar", "scan", { queue = "some_other_queue", payload = {}, ts = 0 })
-  end)
-  t.is_true(ok == false)
-end)
+return {
+  test_scan_raises_one_observation_carrying_a_source_ref_pointer = function()
+    local result = run("site_radar_tick")
+    t.eq(result.exit_code, 0)
+    t.eq(#result.raises, 1)
+    t.eq(result.raises[1].queue, "site_radar_observed")
+    local observation = result.raises[1].payload
+    t.eq(observation.schema, "site-radar.v1")
+    t.eq(observation.source_ref.kind, "external")
+    t.eq(observation.source_ref.ref, "ChronoAIProject/fkst-website#site")
+  end,
+
+  -- A queue the department declares but cannot route must fail closed, so the event
+  -- reaches the dead-letter path instead of disappearing as a benign return. Asserting
+  -- a non-zero exit is what makes this discriminating: an earlier version of this case
+  -- passed only because a bad path made the runner itself error.
+  test_an_unroutable_queue_fails_closed_rather_than_skipping = function()
+    local result = run("some_other_queue")
+    t.is_true(result.exit_code ~= 0)
+  end,
+}

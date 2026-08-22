@@ -1,5 +1,9 @@
-schema = "fkst.workspace.v1"
+[workspace]
+# An independent package source. Every unit lives under packages/<name> in this
+# repository; nothing is composed in from elsewhere, which is the property being
+# demonstrated: a source repository needs no external reference to be loadable.
+units = ["packages/*"]
+packages = ["packages/*"]
 
-# An independent package source. It declares no external package namespaces and no
-# sibling package dependencies, so it composes into a host purely through the engine
-# contract: a git repository, `packages/<name>`, and each package's own `fkst.toml`.
+[registries]
+workspace = "workspace"

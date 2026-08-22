@@ -16,7 +16,7 @@ function M.pipeline(event)
     error("site-radar: unroutable-queue: " .. tostring(event.queue))
   end
   local source_ref = { kind = "external", ref = "ChronoAIProject/fkst-website#site" }
-  fkst.raise("site_radar_observed", core.observation(source_ref, fkst.now()))
+  raise("site_radar_observed", core.observation(source_ref, event.ts))
 end
 
 return M
