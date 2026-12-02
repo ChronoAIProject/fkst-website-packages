@@ -1,0 +1,4 @@
+[tasks.fkst-setup]
+description = "Install the fixed FKST engine for website package checks"
+env = { CARGO_PROFILE_DEV_DEBUG = "0", CARGO_INCREMENTAL = "0" }
+run = "cargo install --locked --debug --git https://github.com/ChronoAIProject/fkst-substrate.git --rev a98640bb29774cb34c2142958a749ddff3a0f294 --root .chrono-harness/state/fkst --bin fkst-framework fkst-framework"

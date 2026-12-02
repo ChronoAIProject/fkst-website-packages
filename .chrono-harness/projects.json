@@ -1,0 +1,207 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "owners": [
+    "host",
+    "installer",
+    "host-installation",
+    "site-board",
+    "site-board-tests",
+    "site-radar",
+    "site-radar-tests"
+  ],
+  "projects": [
+    {
+      "id": "site-board",
+      "kind": "production",
+      "language": "lua",
+      "root": "packages/site-board",
+      "manifest": "packages/site-board/fkst.toml",
+      "test_project": "site-board-tests",
+      "actions": {
+        "inspect": {
+          "operation": "verify.fkst-workspace-registration",
+          "tool": "fkst-framework",
+          "argv": [
+            "deps",
+            "--project-root",
+            ".",
+            "--json"
+          ]
+        }
+      }
+    },
+    {
+      "id": "site-board-tests",
+      "kind": "test",
+      "language": "lua",
+      "root": "packages/site-board/tests",
+      "tests_for": "site-board",
+      "actions": {
+        "execute": {
+          "operation": "verify.site-board-fixtures",
+          "tool": "bash",
+          "argv": [
+            "scripts/run.sh",
+            "test",
+            "site-board"
+          ]
+        },
+        "verify-inputs": {
+          "operation": "verify.site-board-inputs",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.site-board-inputs.rlib,dep-info={operation_state}/verify.site-board-inputs.rlib.d",
+            ".chrono-harness/ci/site_board_inputs.rs",
+            "-o",
+            "{operation_state}/verify.site-board-inputs.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        }
+      }
+    },
+    {
+      "id": "site-radar",
+      "kind": "production",
+      "language": "lua",
+      "root": "packages/site-radar",
+      "manifest": "packages/site-radar/fkst.toml",
+      "test_project": "site-radar-tests",
+      "actions": {
+        "inspect": {
+          "operation": "verify.site-radar-conformance",
+          "tool": "fkst-framework",
+          "argv": [
+            "conformance",
+            "--project-root",
+            "packages/site-radar",
+            "--package-root",
+            "packages/site-radar"
+          ]
+        }
+      }
+    },
+    {
+      "id": "site-radar-tests",
+      "kind": "test",
+      "language": "lua",
+      "root": "packages/site-radar/tests",
+      "tests_for": "site-radar",
+      "actions": {
+        "execute": {
+          "operation": "verify.site-radar-fixtures",
+          "tool": "bash",
+          "argv": [
+            "scripts/run.sh",
+            "test",
+            "site-radar"
+          ]
+        },
+        "verify-inputs": {
+          "operation": "verify.site-radar-inputs",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.site-radar-inputs.rlib,dep-info={operation_state}/verify.site-radar-inputs.rlib.d",
+            ".chrono-harness/ci/site_radar_inputs.rs",
+            "-o",
+            "{operation_state}/verify.site-radar-inputs.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        }
+      }
+    }
+  ],
+  "scripts": [
+    {
+      "id": "installer",
+      "language": "sh",
+      "path": ".chrono-harness/install-tools.sh",
+      "test_script": "host-installation",
+      "actions": {
+        "install": {
+          "operation": "install.host",
+          "tool": "mise",
+          "argv": [
+            "run",
+            "harness-setup"
+          ]
+        },
+        "install-fkst": {
+          "operation": "install.fkst-framework",
+          "tool": "mise",
+          "argv": [
+            "run",
+            "fkst-setup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "host-installation",
+      "language": "sh",
+      "path": ".chrono-harness/check-installation.sh",
+      "tests_for": "installer",
+      "actions": {
+        "execute": {
+          "operation": "verify.host-installation",
+          "tool": "sh",
+          "argv": [
+            ".chrono-harness/check-installation.sh"
+          ]
+        },
+        "verify-adapters": {
+          "operation": "verify.host-adapters",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.host-adapters.rlib,dep-info={operation_state}/verify.host-adapters.rlib.d",
+            ".chrono-harness/ci/host_adapters.rs",
+            "-o",
+            "{operation_state}/verify.host-adapters.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        },
+        "check-shell": {
+          "operation": "verify.fkst-shell",
+          "tool": "bash",
+          "argv": [
+            "scripts/run.sh",
+            "check"
+          ]
+        }
+      }
+    }
+  ]
+}
