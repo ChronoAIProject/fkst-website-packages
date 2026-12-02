@@ -27,3 +27,9 @@
 首次设置后提交同步的指南和宿主文件。以开发分支为基线，在有提交的工作分支上运行 `mise run harness-check`。安装脚本、选版配置和对应证明的变更会选择 `test:host-installation`。结果和操作回执在 `.chrono-harness/state/`。
 
 添加项目文件时，在 `.chrono-harness/FILEMAP.json` 登记文件、负责方和测试依赖，在 `.chrono-harness/projects.json` 声明实际命令。未登记的新文件会让检查失败，并在结果中给出路径。
+
+## FKST 检查范围
+
+两个包的检查都调用 `fkst-framework deps --project-root . --json`。FKST 读取工作区和包清单，扫描包中的 Lua 模块，并在原始报告中列出模块和 `site-board` 声明的 `idle-detector` 事件依赖。
+
+`site-radar` 运行单包一致性检查和 Lua 夹具。`site-board` 的夹具模拟外部命令和写入，跨包事件交付由包含 `idle-detector` 的部署负责。两个包的 Verus 操作只报告编译输入依赖。FKST 直接读取包目录来运行上述检查。

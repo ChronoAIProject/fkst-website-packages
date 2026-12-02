@@ -48,7 +48,9 @@
         "report_path": ".chrono-harness/state/site-radar/check.json"
       }
     },
-    "shared_operations": {},
+    "shared_operations": {
+      "verify.fkst-workspace-registration": ["site-board", "site-radar"]
+    },
     "adoption_base": "0e68e59ce9159202f05e83c3b47bb35b8a5524d1"
   }
 }

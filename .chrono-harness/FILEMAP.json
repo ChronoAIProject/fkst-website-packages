@@ -940,6 +940,7 @@
     "test:site-radar-tests": {
       "operations": [
         "verify.site-radar-inputs",
+        "verify.fkst-workspace-registration",
         "verify.site-radar-conformance",
         "verify.site-radar-fixtures"
       ],

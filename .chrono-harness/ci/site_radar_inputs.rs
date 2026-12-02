@@ -1,5 +1,5 @@
-//! The native check binds these exact Lua programs to the registered FKST fixture run.
-//! FKST provides the runtime assertions. This root records the compiled input binding.
+//! The Verus gate records compiler dependencies for these Lua files.
+//! FKST reads the package tree directly for workspace registration, conformance and fixtures.
 use vstd::prelude::*;
 
 verus! {
